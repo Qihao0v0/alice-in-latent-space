@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four! ☆ Alice in Latent Space</title>
+<link rel="stylesheet" href="home.css"><link rel="stylesheet" href="four.css">
+<main>
+<div class="strip"><a href="index.html">← Qihao's Home Page</a><span>♪ Für Elise <button id="music">OFF</button></span></div>
+<header><div class="fan">♠ <i>♥</i></div><div><h1>☆ Four! ☆</h1>～ 四枚のトランプ ～</div><div class="fan"><i>♦</i> ♣</div></header>
+<div class="layout">
+<aside>
+<h2>♠ MoE Playground</h2>
+<div class="menu">Choose Your Rabbit Hole<div id="models"></div></div>
+<section class="bio">
+<h2>♥ Four!'s Profile</h2>
+<div lang="ja">
+<dl>
+<dt>名前</dt><dd>Four!</dd>
+<dt>種族</dt><dd>Arithmetic Solver</dd>
+<dt>手札</dt><dd>4 cards</dd>
+<dt>範囲</dt><dd>1 ～ 13</dd>
+<dt>演算</dt><dd>＋ － × ÷</dd>
+<dt>目標</dt><dd>24</dd>
+<dt>パラメータ数</dt><dd>64097</dd>
+</dl>
+<hr>
+好きなもの　4!<br>
+苦手なもの　23 と 25
+</div>
+</section>
+</aside>
+<div class="work">
+<div class="play">
+<section><h2>♥ Make 24</h2>
+<form id="hand">
+<div class="cards">
+<label>♠<input type="number" min="1" max="13" required value="3" aria-label="黑桃"></label>
+<label>♥<input type="number" min="1" max="13" required value="3" aria-label="红心"></label>
+<label>♦<input type="number" min="1" max="13" required value="8" aria-label="方块"></label>
+<label>♣<input type="number" min="1" max="13" required value="8" aria-label="梅花"></label>
+</div>
+<button type="button" id="deal">♧ Deal</button> <button id="run">▶ Start</button> <button id="stop" type="button" disabled>■ Stop</button>
+</form></section>
+<section><h2>♦ Closest Candidate</h2>
+<div class="answer" aria-live="polite"><strong id="result">？ × ？ ＝ 24</strong><div id="status">Ready</div></div></section>
+</div>
+<h2>♣ Thinking <span>3rdEye2</span></h2>
+<div class="window">
+<div class="bar">少女読心中・・・ <button id="tail">↓ 最新</button></div>
+<div class="terminal"><div id="log" tabindex="0" aria-label="Thinking"><div id="boot">3rdEye [Version 0.01]
+(C) Alice in Latent Space
+
+C:\SATORI&gt; COCONUT.EXE
+
+Opening the third eye... OK
+Connecting to latent space... OK
+
+Waiting for thoughts...</div><div id="reel"></div></div>
+<div class="rail vertical"><button aria-label="向上">▲</button><div><i></i></div><button aria-label="向下">▼</button></div>
+<div class="rail horizontal"><button aria-label="向左">◀</button><div><i></i></div><button aria-label="向右">▶</button></div>
+</div>
+</div>
+<details class="licenses"><summary>♡ license</summary>
+<a href="3rdEye/MS-DOS/LICENSE">MS-DOS</a>
+<a href="https://git.savannah.gnu.org/cgit/emacs.git/tree/COPYING">Emacs</a>
+<a href="https://github.com/torvalds/linux/blob/master/COPYING">Linux</a>
+<a href="https://github.com/llvm/llvm-project/blob/main/LICENSE.TXT">LLVM / Clang</a>
+</details>
+</div></div>
+<footer>No matter where you are, everyone is connected.<br>♠　♥　♦　♣<br>No GPUs were spared in the making of this wonderland.<br>Made with ♡ and MoE by Qihao<br>～ このサイトは永遠に工事中です ～</footer>
+</main>
+<script src="models.js"></script><script src="home.js"></script><script src="Four!/play24.js"></script><script src="3rdEye2/offline.js"></script><script src="four.js"></script></html>
