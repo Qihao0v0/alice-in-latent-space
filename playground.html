@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Busy Bunny 5 ☆ Alice in Latent Space</title>
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="bunny.css">
+<main>
+<div class="strip"><a href="index.html">← Qihao's Home Page</a><span>♪ Für Elise <button id="music">OFF</button></span></div>
+<header><img class="portrait" src="rabbit.jpg" alt="手持怀表的白兔">
+<div><h1>☆ Busy Bunny 5 ☆</h1>～ 五状態の白兎 ～<br><small>A Five-State Busy Beaver Solver</small></div></header>
+<div class="layout">
+<aside>
+<h2>♠ MoE Playground</h2>
+<div class="menu">Choose Your Rabbit Hole<div id="models"></div></div>
+<h2>♦ Transition Table</h2>
+<div><table><thead><tr><th>State</th><th>0</th><th>1</th></tr></thead><tbody id="rules"></tbody></table>
+<small> L ←　 → R　 /　 <abbr title="Zzz... 白兎は眠りにつきました。">Z</abbr> = Halt</small></div>
+<section class="bio">
+<h2>♥ Bunny's Profile</h2>
+<div lang="ja">名前　Busy Bunny 5<br>種族　Turing Machine<br>状態　5 states<br>記号　0, 1<br>初期状態　A<br>初期テープ　...00000...<hr>好きなもの　懐中時計<br>苦手なもの　時間厳守</div>
+</section>
+</aside>
+<div class="work">
+<h2><label for="code">♥ Machine Code</label></h2>
+<div class="editor"><input id="code" value="1RB1LC_1RC1RB_1RD0LE_1LA1LD_1RZ0LA" spellcheck="false">
+<button id="load">[ Import ]</button><button id="copy">[ Copy ]</button><button id="random">[ Random ]</button><button id="reset">[ Reset ]</button>
+<div id="note" role="status"></div>
+</div>
+<h2>♠ Computation　<span id="quote">「ああ、遅刻だ！遅刻だ！」</span></h2>
+<div id="panel">
+<div class="start">白兔究竟会在什么时候停下来呢？<button id="go">▶ Start Computation</button></div>
+<div id="progress">
+<strong id="status" role="status">Ready</strong><br><small id="hint"></small>
+<p>経過時間　<kbd id="clock">00:00:00</kbd></p>
+<div id="track">🐇 ・・・・・・・・・・・・・・・・</div>
+<div id="stats" hidden>♡ 白兎の冒険記録 ♡<br><output id="counts"></output></div>
+<button hidden id="stop">[ Stop ]</button><button hidden id="bg">[ Run in Background ]</button>
+</div></div>
+<section id="paper" hidden>
+<h2>♣ Final Tape ～ 白兎の足あと ～</h2>
+<div id="formula"></div>
+<div id="cells"></div>
+<small id="range"></small><br>
+<input type="range" id="scrollTape" aria-label="浏览纸带">
+<div><button id="toHead"></button><button id="toZero">♦ Origin 0</button><button id="copyBits">[ Copy Tape ]</button></div>
+<details id="full"><summary>View Full Tape ～ 足あとをたどる ～</summary><textarea id="raw" rows="6" readonly aria-label="完整纸带"></textarea></details>
+</section>
+</div></div>
+<footer>No matter where you are, everyone is connected.<br>♠　♥　♦　♣<br>No GPUs were spared in the making of this wonderland.<br>Made with ♡ and MoE by Qihao<br>～ このサイトは永遠に工事中です ～</footer>
+</main>
+<script src="models.js"></script><script src="home.js"></script><script src="controller.js"></script><script src="solver.js"></script><script src="app.js"></script></html>
