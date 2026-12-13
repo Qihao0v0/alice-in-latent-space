@@ -1,4 +1,8 @@
-const models=[{label:'Busy Bunny 5',href:'playground.html'},{label:'Four!',href:'four.html'}]
+const models=[
+  {label:'Busy Bunny 5',href:'playground.html'},
+  {label:'Four!',href:'four.html'},
+  {label:"Laplace's Princess",href:'laplace.html'},
+]
 for(const m of models){
   const a=document.createElement('a')
   a.href=m.href

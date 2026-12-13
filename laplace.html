@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laplace's Princess of Leduc Poker</title>
+<link rel="stylesheet" href="home.css">
+<style>
+.strip{display:flex;justify-content:space-between;align-items:center}
+.strip a{color:white}
+header{display:block;padding:18px 4px;border-bottom:1px dashed #8fa6df}
+h1{font-size:clamp(23px,4vw,35px)}
+.layout{display:grid;grid-template-columns:1fr 212px;gap:9px;margin:9px 0}
+section{min-width:0;text-align:center}
+h2{text-align:left}select{width:100%;padding:5px;background:white;color:#334a8c}
+button{padding:5px 9px;font-weight:bold}button:active{border-style:inset}
+#new{width:100%;margin-top:6px}#music{padding:1px 7px}
+#felt{background:radial-gradient(ellipse,#406f80,#19394f);border:4px double #fbdca2;outline:1px solid #32466c;color:#fff5cc;margin:4px;padding:12px;position:relative}
+#felt b{color:#fff9ce;background:none;animation:none;font:bold 15px Georgia}
+.cards{display:flex;align-items:center;justify-content:space-evenly;margin:16px 0}
+.card{display:grid;align-content:center;background:ivory;color:#293455;border:3px double #ad947e;border-radius:7px;width:76px;height:106px;margin:6px auto;font:bold 32px/1.1 Georgia;white-space:pre;box-shadow:3px 4px #132c4499}
+.red{color:#c03960}.back{color:white;background:repeating-conic-gradient(#5b609d 0 25%,#383d7b 0 50%) 0/9px 9px;border:4px double white}
+.empty{background:#ffffff09;border:1px dashed #a6c8d4;color:#a6c8d4;box-shadow:none}
+#pot{border-block:1px dotted #bad8da;padding:6px;font:bold 15px monospace}
+#message{padding:10px;color:#92305c;font-weight:bold;min-height:42px}
+#actions button{margin:2px 4px;padding:7px 13px}
+#actions button:last-child{background:#ffe1ef}
+#history{height:171px;overflow:auto;background:#fffef7;line-height:1.9}
+#history div{border-bottom:1px dotted #dbd8ee}
+small{display:block;margin:6px 0}aside p{line-height:1.8;margin:0}
+@media(max-width:650px){.layout{display:flex;flex-direction:column}aside{display:contents}.pick{order:-1}#felt{padding:6px}.card{width:62px;height:88px}.long{display:none}.strip{font-size:10px}}
+#felt{overflow:hidden}
+#speech{position:relative;margin:10px auto 0;background:#fffbed;color:#453465;border:2px solid #b7c4ea;width:fit-content;min-width:132px;padding:3px 13px;border-radius:9px}
+#speech:before{content:'';position:absolute;top:-8px;left:48%;border-bottom:8px solid #fffbed;border-inline:6px solid transparent}
+.cards{align-items:flex-start;margin:10px 0}
+.stack{height:65px;position:relative;width:48px;margin:auto}
+.chip{position:absolute;left:5px;width:38px;height:15px;border-radius:50%;border:3px dashed #fff5e0;background:#ba3658;box-shadow:0 2px #71172e,0 3px #421029;bottom:var(--level)}
+#their .chip{background:#597aba;box-shadow:0 2px #2d3878,0 3px #112043}
+.stack:after{content:attr(data-count);position:absolute;left:49px;bottom:0;font:bold 12px monospace}
+#actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr);gap:4px}
+#actions button{margin:0;padding:8px 0;white-space:nowrap}
+#actions button:disabled{background:#e1e5ee;color:#8992a8;border:2px solid #c9cfe0;cursor:default;text-shadow:1px 1px white}
+#actions button:enabled:hover{background:#fff1bc}
+#profile{font-size:12px;line-height:1.9;text-align:left}
+#profile dl{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;margin:0}
+#profile dt{color:#57649c}#profile dd{margin:0}
+#profile hr{border:0;border-top:1px dotted #97aad7}
+#history{height:135px}
+@media(max-width:440px){#actions button{font-size:11px}#actions{gap:2px}}
+.buy{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+#limited{width:auto;vertical-align:middle}
+#amount{width:45%;cursor:text}
+.bank{position:absolute;display:flex;align-items:end;justify-content:center;gap:1px;height:34px;width:24%;pointer-events:none}
+#bankBot{top:7px;left:4px}
+#bankYou{bottom:8px;right:4px}
+.bank i{flex:1;max-width:17px;border-radius:4px;background:repeating-linear-gradient(#ffdae1 0 1px,#d54865 1px 3px,#761b37 3px 4px);box-shadow:0 1px 1px #142839}
+#bankBot i{background:repeating-linear-gradient(#edf5ff 0 1px,#7299dc 1px 3px,#263d84 3px 4px)}
+.bank output{flex:none;max-width:65%;margin-inline-start:4px;overflow-wrap:anywhere;font:bold 12px/16px monospace;color:white;background:#152343db;padding:0 4px;border-radius:3px}
+#bankYou output{order:-1;margin-inline:0 4px}
+@media(max-width:480px){#felt{padding-block:38px}#bankYou{bottom:4px}#bankBot{top:3px}.bank{width:32%}}
+#ledger{border-top:1px dashed #91a5df;padding-top:8px}
+#ledger input,dialog input{width:86px;cursor:text;text-align:center}
+#ledger output,dialog output{font-weight:bold;color:#8c2852}
+#countdown{display:block;background:#fff0cf}
+#ledger small{line-height:1.6}
+dialog{max-width:min(94vw,390px);text-align:center;background:#f5f9ff;color:#374873;border:4px double #6279b5;padding:6px 6px 16px;box-shadow:5px 5px #33376666}
+dialog::backdrop{background:#111a4666}
+dialog p{padding:0 12px}
+dialog{width:330px}
+dialog h2{text-align:center;background:#dadaff}
+dialog h3{font-size:14px;margin:12px 0 3px}
+dialog blockquote{color:#99395d;margin:7px}
+dialog dl{display:grid;grid-template-columns:1fr 1fr;gap:5px;text-align:left;margin:12px 20px;padding:10px;border-block:1px dashed #97abd7}
+dialog dd{text-align:right;margin:0;color:#873357;font:bold 15px monospace}
+dialog button{margin:4px}
+dialog label{display:block;margin-bottom:8px}
+#resign{background:#ffe2ec}
+</style>
+<main>
+<div class="strip"><a href="index.html">← Qihao's Home Page</a><span>♪ Für Elise <button id="music">OFF</button></span></div>
+<header><h1>☆ Laplace's Princess<span class="long" style="float:none"> of Leduc Poker</span> ☆</h1>～ ラプラスの姫君 ～</header>
+<div class="layout"><section>
+<h2>♠ Leduc Poker <span id="round">Hand 01</span></h2>
+<div>
+<div id="felt">
+<div class="bank" id="bankBot"></div><div class="bank" id="bankYou"></div>
+<b id="opponent">Laplace's Princess</b>
+<div id="speech" role="status">……</div><div class="cards">
+<div>对手<div id="bot" class="card back">♛</div><div id="their" class="stack"></div></div>
+<div>公共牌<div id="board" class="card empty">◇</div>Board</div>
+<div>你的牌<div id="you" class="card empty">◇</div><div id="mine" class="stack"></div></div>
+</div>
+<div id="pot">Pot　·　2</div>
+</div>
+<div id="message" role="status">少女演算中・・・</div>
+<div id="actions"></div>
+</div>
+<h2>♦ Score Book</h2><div>本手　<kbd id="score">—</kbd>　累计　<kbd id="total">0</kbd><small id="seat"></small>
+<div id="ledger" hidden>
+可用 <output id="free"></output>　欠款 <output id="debt"></output>　可借 <output id="credit"></output>
+<output id="countdown" aria-live="polite"></output>
+<label>筹码 <input id="quantity" type="number" min="1" value="1" required></label>
+<button id="borrow">借入</button> <button id="repay">还款</button>
+<small id="receipt" role="status"></small>
+<small>利率：0.5 %</small>
+</div></div>
+<h2>♡ How to Play</h2><div style="text-align:left"><p>六张牌，♠ ♥ 各有 J、Q、K。双方各下 1 筹码底注，各持一张底牌。<br>首轮加注 2，翻开公共牌后加注 4，每轮最多加注两次。<br>与公共牌配对者胜，否则比点数，K ＞ Q ＞ J。同点平局。每手轮换先手。<br>限筹时，加注后的投入须在双方筹码范围内，你随时可以在 Score Book 借还筹码。</p></div>
+</section>
+<aside>
+<section class="pick"><h2><label for="strategy">♥ Choose Your Rival</label></h2>
+<div><select id="strategy">
+<option value="DICE">Laplace's Princess</option>
+<option value="cfr_plus">CFR+</option><option value="personality">Personality</option>
+<option value="pot_odds">Pot Odds</option><option value="rank_pair">Rank Pair</option>
+<option value="always_raise">Always Raise</option><option value="check_call">Check / Call</option>
+<option value="check_fold">Check / Fold</option><option value="random">Random</option>
+</select>
+<div class="buy"><label><input type="checkbox" id="limited" checked> 初始筹码</label>
+<input id="amount" aria-label="每人初始筹码" type="number" value="100" min="1" max="4503599627370495" required></div>
+<button id="new">♧ New Match</button><small>修改设置后自动重开</small></div></section>
+<h2>♣ Hand History</h2><div id="history"></div>
+<h2>♥ Princess's Profile</h2>
+<div id="profile" lang="ja"><dl>
+<dt>名前</dt><dd>Laplace's Princess</dd>
+<dt>型番</dt><dd>(LP)²</dd>
+<dt>種族</dt><dd>Poker Agent</dd>
+<dt>遊戯</dt><dd>Leduc Poker</dd>
+<dt>能力</dt><dd>確率を操る程度の能力</dd>
+<dt>パラメータ数</dt><dd>1166724</dd>
+</dl><hr>好きなもの　完全情報<br>苦手なもの　暗号学</div>
+<h2>♠ MoE Playground</h2>
+<div class="menu">Choose Your Rabbit Hole<div id="models"></div></div>
+</aside></div>
+<footer>No matter where you are, everyone is connected.<br>♠　♥　♦　♣<br>No GPUs were spared in the making of this wonderland.<br>Made with ♡ and MoE by Qihao<br>～ このサイトは永遠に工事中です ～</footer>
+</main>
+<dialog id="broke" aria-labelledby="contractTitle">
+<h2 id="contractTitle">♡ Princess's Contract ♡</h2>
+<h3>～ 契約の時間です ～</h3>
+<blockquote>「私と契約しない？」</blockquote>
+<dl><dt>持有筹码</dt><dd id="held"></dd><dt>下局所需</dt><dd>1</dd><dt>可借额度</dt><dd id="room"></dd></dl>
+<p id="notice"></p>
+<div id="offer">
+<label>借入金额　<input id="loan" type="number" min="1" value="1" required></label>
+<small>契约条款　每手 0.5% 复利</small>
+<button id="accept">[ 签订契约 ]</button>
+</div>
+<button id="resign">[ 甘拜下风 ]</button>
+</dialog>
+<dialog id="due" aria-labelledby="paymentTitle">
+<h2 id="paymentTitle">♡ Princess's Contract ♡</h2>
+<h3>～ お支払いの時間です ～</h3>
+<blockquote>「約束、覚えてる？」</blockquote>
+<dl><dt>当前欠款</dt><dd id="owed"></dd><dt>持有筹码</dt><dd id="funds"></dd><dt>最低还款</dt><dd id="minimum"></dd></dl>
+<label>还款金额　<input id="payment" type="number" required></label>
+<dl aria-live="polite"><dt>还款后余额</dt><dd id="left"></dd><dt>剩余欠款</dt><dd id="remaining"></dd></dl>
+<button id="low">[ 最低还款 ]</button><button id="high">[ 最大还款 ]</button><br>
+<button id="fulfill">[ 履行契约 ]</button>
+</dialog>
+<script src="models.js"></script><script src="leduc-data.js"></script><script src="leduc.js"></script><script src="home.js"></script>
+<script>
+const el=id=>document.getElementById(id),select=el('strategy')
+const labels={check:'过牌',raise:'加注',call:'跟注',fold:'弃牌',deal:'下一手 ♡'}
+const signed=n=>n>0?'+'+n:String(n)
+let worker,buyIn,openingBalance,playerFunds,accountState,betweenHands
+function request(action,amount){
+ if(action==='new'){
+  worker?.terminate()
+  const src=leducEngine.toString()+";let engine;onmessage=({data})=>{engine??=leducEngine(data.packed,data.tree);postMessage(engine(data))}"
+  const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}))
+  worker=new Worker(url)
+  URL.revokeObjectURL(url)
+ }
+ return new Promise((resolve,reject)=>{
+  worker.onmessage=e=>resolve(e.data)
+  worker.onerror=reject
+  worker.postMessage(action==='new'?{action,name:select.value,buyIn,packed:packedDice,tree}:{action,amount})
+ })
+}
+function card(id,c){
+ const node=el(id)
+ node.className='card '+(c?(c[0]==='H'?'red':''):(id==='bot'?'back':'empty'))
+ node.textContent=c?c[1]+'\n'+(c[0]==='H'?'♥':'♠'):id==='bot'?'♛':'◇'
+}
+const controls={}
+for(const act of ['check','call','raise','fold','deal']){
+ const btn=document.createElement('button')
+ btn.textContent=labels[act]
+ btn.onclick=()=>play(act)
+ el('actions').append(btn)
+ controls[act]=btn
+}
+function enable(legal=[]){
+ for(const [act,btn] of Object.entries(controls))btn.disabled=!legal.includes(act)
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,reduced.matches?0:ms))
+function animate(node,frames,ms,delay=0){
+ return node.animate(frames,{duration:reduced.matches?1:ms,delay:reduced.matches?0:delay,fill:'backwards',easing:'ease-in-out'}).finished
+}
+function dealCard(id,c,delay=0){
+ card(id,c)
+ return animate(el(id),[
+  {transform:'translate(90px,-185px) rotate(27deg) scale(.7)',opacity:0},
+  {transform:'translate(0,5px) rotate(-4deg)',opacity:1,offset:.82},
+  {transform:'none',opacity:1}
+ ],370,delay)
+}
+function stack(id,count){
+ const node=el(id)
+ node.replaceChildren()
+ node.dataset.count=count||''
+ node.setAttribute('aria-label',count+' 筹码')
+ for(let i=0;i<count;i++){
+  const chip=document.createElement('div')
+  chip.className='chip'
+  chip.style.setProperty('--level',i*4+'px')
+  node.append(chip)
+ }
+}
+let chips,seen,up
+function added(move,i){
+ if(move!=='call'&&move!=='raise')return 0
+ return chips[1-i]-chips[i]+(move==='raise'?(up?4:2):0)
+}
+function bank(id,amount){
+ const node=el(id)
+ node.replaceChildren()
+ if(buyIn===null)return
+ const unit=Math.max(1,Math.ceil(amount/80))
+ for(let left=amount;left>0;left-=10*unit){
+  const pile=document.createElement('i')
+  pile.style.height=Math.max(4,Math.ceil(Math.min(10,left/unit))*3.3)+'px'
+  node.append(pile)
+ }
+ const count=document.createElement('output')
+ count.textContent=amount
+ node.append(count)
+}
+function drawChips(){
+ bank('bankYou',playerFunds-chips[0])
+ bank('bankBot',buyIn-openingBalance-chips[1])
+ stack('mine',chips[0]);stack('their',chips[1])
+ el('pot').textContent='Pot　♦　'+(chips[0]+chips[1])
+}
+async function collect(gain){
+ const [mine,their]=['mine','their'].map(el)
+ const dx=(mine.getBoundingClientRect().left-their.getBoundingClientRect().left)/2
+ await Promise.all([mine,their].map((node,i)=>{
+  const x=gain===0?0:(i?dx:-dx)
+  const y=(gain===0?(i?-1:1):Math.sign(gain))*370
+  const lift=gain!==0&&i?-chips[0]*4:0
+  return animate(node,[
+   {transform:'none'},
+   {transform:'translate('+x+'px,'+lift+'px)',offset:.42},
+   {transform:'translate('+x+'px,'+lift+'px)',offset:.6},
+   {transform:'translate('+x+'px,'+(lift+y)+'px)'}
+  ],950)
+ }))
+ playerFunds+=gain
+ openingBalance+=gain
+ chips=[0,0];drawChips()
+}
+function settingsBusy(busy){
+ select.disabled=el('new').disabled=el('limited').disabled=busy
+ el('amount').disabled=busy||!el('limited').checked
+}
+function refreshLimits(){
+ const amount=el('quantity').valueAsNumber
+ const valid=Number.isSafeInteger(amount)&&amount>=1&&accountState&&!accountState.over
+ el('borrow').disabled=!valid||amount>accountState.credit
+ el('repay').disabled=!valid||amount>Math.min(accountState.debt,accountState.available)
+}
+function updateAccount(d){
+ accountState=d
+ playerFunds=d.cash
+ bank('bankYou',d.available)
+ el('ledger').hidden=buyIn===null
+ el('free').textContent=d.available
+ el('debt').textContent=d.debt
+ el('debt').title='累计零头 '+d.fraction.toFixed(6)
+ el('credit').textContent=d.credit
+ el('countdown').textContent=d.overdue&&!d.over?(d.overdue>=5?
+  '下手前最低还款 '+(d.debt-buyIn):'超额 '+(d.debt-buyIn)+'　距强制还款还有 '+(5-d.overdue)+' 手'):''
+ refreshLimits()
+ for(const act of ['call','raise']){
+  controls[act].textContent=labels[act]+(d.legal.includes(act)?' +'+added(act,0):'')
+ }
+ enable(d.over||betweenHands&&d.cash<1?[]:betweenHands?['deal']:d.legal)
+ if(d.result==='won'){
+  el('speech').textContent='我认输。'
+  el('message').textContent='♥ 对手付不起底注，你赢了！'
+ }else if(d.result==='lost'){
+  el('message').textContent='你已认输，点击 New Match 重开。'
+ }else if(d.result==='forced'||betweenHands&&d.cash<1){
+  el('held').textContent=d.cash
+  el('room').textContent=d.credit
+  const canBorrow=d.credit>0&&!d.over
+  el('notice').textContent=d.result==='forced'?'筹码不足以偿还超额欠款并支付下一手底注，本场失败。':
+   canBorrow?'借入筹码继续，还是认输？':'筹码已用完，借款额度也已用尽。'
+  el('offer').hidden=!canBorrow
+  el('notice').hidden=canBorrow
+  el('loan').max=d.credit
+  el('loan').value=1
+  el('accept').disabled=false
+  el('broke').showModal()
+ }
+}
+const payment=el('payment')
+function previewPayment(){
+ const valid=payment.validity.valid
+ el('fulfill').disabled=!valid
+ el('left').textContent=valid?accountState.cash-payment.valueAsNumber:'—'
+ el('remaining').textContent=valid?accountState.debt-payment.valueAsNumber:'—'
+}
+function showPayment(d){
+ el('funds').textContent=d.cash
+ el('owed').textContent=d.debt
+ el('minimum').textContent=d.payment.minimum
+ payment.min=d.payment.minimum
+ payment.max=d.payment.maximum
+ payment.value=payment.min
+ previewPayment()
+ el('due').showModal()
+}
+payment.oninput=previewPayment
+el('low').onclick=()=>{payment.value=payment.min;previewPayment()}
+el('high').onclick=()=>{payment.value=payment.max;previewPayment()}
+el('fulfill').onclick=()=>{
+ if(!payment.reportValidity())return
+ el('due').close()
+ play('deal',payment.valueAsNumber)
+}
+el('due').oncancel=el('broke').oncancel=e=>e.preventDefault()
+el('quantity').oninput=refreshLimits
+el('loan').oninput=()=>{el('accept').disabled=!el('loan').validity.valid}
+el('borrow').onclick=()=>play('borrow')
+el('repay').onclick=()=>play('repay')
+el('accept').onclick=()=>play('borrow')
+el('resign').onclick=()=>play('resign')
+async function play(action,repayment){
+ if(action==='new'){
+  settingsBusy(false)
+  if(!el('amount').reportValidity())return
+  buyIn=el('limited').checked?el('amount').valueAsNumber:null
+ }
+ enable()
+ settingsBusy(true)
+ const finance=['borrow','repay','resign'].includes(action)
+ const input=el(el('broke').open?'loan':'quantity')
+ const amount=action==='deal'?repayment:input.valueAsNumber
+ for(const id of ['quantity','borrow','repay','loan','accept','resign'])el(id).disabled=true
+ if(!finance)el('message').textContent='少女演算中・・・'
+ try{
+ const d=await request(action,amount)
+ if(d.payment){
+  el('message').textContent='请履行契约后继续'
+  showPayment(d)
+  return
+ }
+ if(d.forced)el('receipt').textContent='已履行契约，偿还 '+d.forced+' 筹码'
+ if(finance||(action==='deal'&&d.result==='forced')){
+  if(el('broke').open)el('broke').close()
+  if(action==='borrow'||action==='repay')el('receipt').textContent=(action==='borrow'?'借入 ':'偿还 ')+amount+' 筹码'
+  updateAccount(d)
+  return
+ }
+ betweenHands=d.gain!==null
+ const name=select.selectedOptions[0].text
+ if(action==='new'||action==='deal'){
+  if(action==='new'){
+   el('receipt').textContent=''
+   el('quantity').value=1
+  }
+  openingBalance=d.total
+  playerFunds=d.cash
+  chips=[1,1];seen=0;up=false
+  el('opponent').textContent=name
+  el('speech').textContent='……'
+  el('history').replaceChildren()
+  el('round').textContent='Hand '+String(d.hand).padStart(2,'0')
+  el('score').textContent='—'
+  el('total').textContent=signed(d.total)
+  el('seat').textContent=(d.first?'你':name)+' 先手'
+  drawChips();card('board',null)
+  await Promise.all([dealCard('bot',null,d.first?135:0),dealCard('you',d.you,d.first?0:135)])
+ }
+ for(const [who,move] of d.log.slice(seen)){
+  const row=document.createElement('div')
+  const actor=who==='Board'||who==='You'?who:name
+  const i=who==='You'?0:1
+  const delta=added(move,i)
+  const label=(labels[move]||move)+(delta?' +'+delta:'')
+  row.textContent=actor+'　'+label
+  el('history').append(row)
+  el('history').scrollTop=el('history').scrollHeight
+  if(who==='Board'){
+   up=true
+   await dealCard('board',move)
+   continue
+  }
+  if(delta){
+   chips[i]+=delta
+   drawChips()
+  }
+  if(i){
+   el('speech').textContent=label+'！'
+   await animate(el('speech'),[{transform:'scale(.85)'},{transform:'scale(1)'}],180)
+  }
+  await wait(i?220:100)
+ }
+ seen=d.log.length
+ if(d.opponent){
+  card('bot',d.opponent)
+  await animate(el('bot'),[{transform:'rotateY(90deg)'},{transform:'none'}],240)
+ }
+ el('score').textContent=d.gain===null?'—':signed(d.gain)
+ el('total').textContent=signed(d.total)
+ el('message').textContent=d.gain===null?'轮到你了 ♡':d.gain===0?'平局':(d.gain>0?'♥ 你赢了！ ':'♠ 对手胜出 ')+signed(d.gain)
+ if(d.gain!==null){await wait(300);await collect(d.gain)}
+ updateAccount(d)
+ }catch{el('message').textContent='加载失败，请点击 New Match 重试。'}
+ finally{
+  settingsBusy(false)
+  for(const id of ['quantity','loan','resign'])el(id).disabled=false
+ }
+}
+el('limited').onchange=el('amount').onchange=select.onchange=el('new').onclick=()=>play('new')
+play('new')
+</script></html>
